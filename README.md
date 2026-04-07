@@ -1,6 +1,6 @@
 # Explority MCP
 
-![Explority MCP](assets/explority-mcp.png)
+<img width="1328" height="800" alt="image" src="https://github.com/user-attachments/assets/be421da8-5d84-43ec-b15f-8250c898333c" />
 
 ---
 
