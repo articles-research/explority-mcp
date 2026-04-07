@@ -12,20 +12,13 @@ Explority MCP for querying **early-stage orphan therapies** described in the lit
 
 ## Table of Contents
 
-- [Explority MCP](#explority-mcp)
-  - [Table of Contents](#table-of-contents)
-  - [Use Cases](#use-cases)
-  - [Overview](#overview)
-  - [Quick Start](#quick-start)
-    - [1. Connect to hosted server](#1-connect-to-hosted-server)
-      - [Claude Code](#claude-code)
-      - [Claude Desktop](#claude-desktop)
-      - [Codex / other MCP clients](#codex--other-mcp-clients)
-    - [2. Send queries](#2-send-queries)
-  - [Query Examples](#query-examples)
-  - [Output Format](#output-format)
-  - [How It Works](#how-it-works)
-  - [Datasets Coverage](#datasets-coverage)
+- [Use Cases](#use-cases)
+- [Overview](#overview)
+- [Quick Start](#quick-start)
+- [Query Examples](#query-examples)
+- [Output Format](#output-format)
+- [How It Works](#how-it-works)
+- [Datasets Coverage](#datasets-coverage)
 
 ## Use Cases
 
