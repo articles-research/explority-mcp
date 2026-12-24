@@ -1,172 +1,168 @@
 # Explority MCP
 
-<img width="1328" height="800" alt="image" src="https://github.com/user-attachments/assets/be421da8-5d84-43ec-b15f-8250c898333c" />
+Connect your AI agent to [Explority AI](https://explority.ai): novel, early-stage therapeutic candidates (in research and
+preclinical development) for rare diseases, each with a predicted probability of success in clinical trials and the
+papers behind it.
 
----
+Your agent works in your own Explority account: its searches and memos appear in the webapp, and it spends the same
+credits.
 
-Explority MCP for querying **early-stage orphan therapies** described in the literature, ranked by success potential (predicted by explority.ai), using natural language queries such as:
+- "Find gene therapies for rare neurological diseases with the highest success potential"
+- "What is new for Duchenne muscular dystrophy since October?"
+- "Open the memo of the best candidate and list the companies working on it"
 
-- "Show gene therapies in oncology with the highest success potential"
-- "Give me early-stage drugs for hypophosphatasia or Pompe disease"
-- "Emerging therapies targeting VEGFR3"
+## Connect
 
-## Table of Contents
+You need an Explority Pro account. Copy your API key in the webapp: account menu → **MCP**
+([app.explority.ai/settings/mcp](https://app.explority.ai/settings/mcp)). That page also has a ready prompt that lets
+your agent do the rest.
 
-- [Use Cases](#use-cases)
-- [Overview](#overview)
-- [Quick Start](#quick-start)
-- [Query Examples](#query-examples)
-- [Output Format](#output-format)
-- [How It Works](#how-it-works)
-- [Datasets Coverage](#datasets-coverage)
+| | |
+|---|---|
+| Address | `https://app.explority.ai/mcp` |
+| Transport | Streamable HTTP |
+| Header | `Authorization: Bearer <your API key>` |
 
-## Use Cases
+Keep the key out of shared files and version control. Where a client can read it from an environment variable, the steps
+below use `EXPLORITY_API_KEY`.
 
-Explority MCP gives AI agents the ability to source emerging therapies with the highest success potential for:
-
-- Rare disease drug discovery research
-- Early-stage biotech scouting
-- Competitive landscape analysis
-- Target identification
-- Therapy pipeline benchmarking
-
-## Overview
-
-This server processes natural language queries about orphan therapies and returns filtered results from two datasets covering **5,846 rare diseases**:
-
-- **First-in-class therapies** (~15,000 therapies)
-- **Next-in-class therapies** (~57,000 therapies)
-
-All therapies are ranked by success potential based on evidence from scientific literature.
-
-The dataset is **updated monthly**, with approximately **50,000 new articles processed each month**.
-
-An overview of diseases, along with the count of related therapies and therapies outperforming the average success rate, can be found in `data/diseases.csv`.
-
-## Quick Start
-
-The server is available over HTTP with bearer token authentication.
-
-### 1. Connect to hosted server
-
-#### Claude Code
+### Claude Code
 
 ```bash
-claude mcp add orphan-therapy --transport http https://app.explority.ai/mcp \
-  --header "Authorization: Bearer explority_..."
+claude mcp add --transport http explority https://app.explority.ai/mcp \
+  --header "Authorization: Bearer <your API key>"
 ```
 
-#### Claude Desktop
-
-Add to `claude_desktop_config.json`:
+`claude mcp list` then shows `explority` as connected. For a project that others share, keep the key in the environment
+and put this in `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
-    "orphan-therapy": {
-      "transport": "http",
+    "explority": {
+      "type": "http",
       "url": "https://app.explority.ai/mcp",
-      "headers": {
-        "Authorization": "Bearer explority_..."
-      }
+      "headers": { "Authorization": "Bearer ${EXPLORITY_API_KEY}" }
     }
   }
 }
 ```
 
-#### Codex / other MCP clients
+### Codex
+
+```bash
+export EXPLORITY_API_KEY="<your API key>"
+codex mcp add explority --url https://app.explority.ai/mcp --bearer-token-env-var EXPLORITY_API_KEY
+```
+
+or in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.explority]
+url = "https://app.explority.ai/mcp"
+bearer_token_env_var = "EXPLORITY_API_KEY"
+```
+
+### Cursor
+
+`~/.cursor/mcp.json`, or `.cursor/mcp.json` in a project:
 
 ```json
 {
   "mcpServers": {
-    "orphan-therapy": {
-      "type": "url",
+    "explority": {
       "url": "https://app.explority.ai/mcp",
-      "headers": {
-        "Authorization": "Bearer explority_..."
-      }
+      "headers": { "Authorization": "Bearer ${env:EXPLORITY_API_KEY}" }
     }
   }
 }
 ```
 
-### 2. Send queries
+### Antigravity
 
-Then use the `query_orphan_therapies` tool with natural language queries.
-
-## Query Examples
-
-```
-* Show gene therapies in oncology with the highest success potential
-* Give me early-stage drugs for rhabdoid tumor or Pompe disease
-* Emerging therapies targeting VEGFR3
-* Cell therapies for rare genetic diseases
-```
-
-## Output Format
-
-Returns a JSON-formatted response containing both first-in-class and next-in-class therapies from a single query:
+`~/.gemini/config/mcp_config.json`:
 
 ```json
 {
-  "first_in_class": {
-    "name": "Top-10 emerging first-in-class orphan therapies",
-    "therapies": [
-      {
-        "disease": "Disease name",
-        "therapy": "Therapy type",
-        "percentile": 2.77,
-        "links": [
-          "https://doi.org/10.1016/j.example.2025.01.001",
-          "https://doi.org/10.1007/s12345-025-00123-x"
-        ]
-      }
-    ]
-  },
-  "next_in_class": {
-    "name": "Top-10 emerging next-in-class orphan therapies",
-    "therapies": [
-      {
-        "disease": "Disease name",
-        "therapy": "Therapy type (agent/target/mechanism)",
-        "percentile": 15.49,
-        "links": ["https://doi.org/10.1016/j.example.2025.02.002"]
-      }
-    ]
+  "mcpServers": {
+    "explority": {
+      "serverUrl": "https://app.explority.ai/mcp",
+      "headers": { "Authorization": "Bearer <your API key>" }
+    }
   }
 }
 ```
 
-If a category has no results, the `therapies` array will be empty. DOI strings are automatically parsed and converted into full URLs.
+### VS Code (GitHub Copilot)
 
-## How It Works
+`~/.copilot/mcp-config.json`:
 
-Query processing flow:
+```json
+{
+  "mcpServers": {
+    "explority": {
+      "type": "http",
+      "url": "https://app.explority.ai/mcp",
+      "headers": { "Authorization": "Bearer ${EXPLORITY_API_KEY}" }
+    }
+  }
+}
+```
 
-1. MCP server extracts filters from a natural language query (disease types, disease names, therapy types, targets)
-2. Applies filters to the explority.ai databases
-3. Selects and reranks the top 10 relevant first-in-class and next-in-class therapies with the highest success potential
-4. Returns formatted results with success percentiles
+### Gemini CLI
 
-How probability of success is predicted:
+```bash
+gemini mcp add --transport http --scope user \
+  --header "Authorization: Bearer <your API key>" explority https://app.explority.ai/mcp
+```
 
-1. A State-of-the-art algorithm structures published research and links scientific evidence to downstream clinical outcomes.
-2. Large language models (LLMs) are trained as outcome-based classifiers on this structured dataset to predict the probability of success for novel first-in-class and next-in-class therapies.
+### Claude on the web, desktop and mobile
 
-Training data includes:
+Add a custom connector with the address `https://app.explority.ai/mcp`, choose "API key" as the sign-in, and send it as
+"Authorization: Bearer".
 
-- **1M+ drug discovery articles**
-- connected to **10,708 orphan designations** and **1,288 approvals**
+### Any other client
 
-This enables Explority AI to identify evidence patterns associated with successful therapies and predict the success potential of new early-stage candidates - [read the full article.](https://explority.ai/journal/all/how-explority-ai-is-trained)
+Any MCP client that speaks Streamable HTTP and can send a header works. There is no OAuth. The server supports the
+protocol revisions 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
 
-## Datasets Coverage
+## Tools
 
-| Dataset                                     |  Records |
-| ------------------------------------------- | -------: |
-| First-in-class therapies                    |  ~15,000 |
-| Next-in-class therapies                     |  ~57,000 |
-| Therapies with above avg. success potential | top 8.1% |
-| Rare diseases covered                       |    5,846 |
-| Articles processed monthly                  |  ~50,000 |
-| Update frequency                            |  Monthly |
+| Tool | What it does | Cost |
+|---|---|---|
+| `explore_diseases` | The landscape of candidates by disease area and modality; finds a disease by name | free |
+| `get_disease` | Profile of a disease: candidates by modality, prevalence, orphan designations and approvals | free |
+| `start_search` | Searches candidates for a request in plain English, or for one disease | per candidate found |
+| `get_search` | Status and results of a search, best candidates first; can wait for them | free |
+| `continue_search` | Reveals held candidates, then checks the next ones of the ranked list | per candidate found |
+| `list_searches` | Your recent searches | free |
+| `open_memo` | The research memo of a candidate: summary with citations, papers, companies, disease landscape | free |
+| `get_monitoring` | New candidates and new papers from your weekly monitoring | free |
+| `get_updates` | New papers, orphan designations, trial changes and approvals for any disease | free |
+| `get_account` | Plan, credits left, use through MCP this month | free |
+
+## Credits
+
+A candidate that a search finds costs 10 credits when it is outperforming (probability of success of 1.0 or more) and 1
+credit otherwise, as in the webapp. `max_credits` is the most one `start_search` or `continue_search` may spend, 50
+unless your agent sets it. What the limit held back stays held until you or your agent reveal it. Asking for the same
+search again costs nothing.
+
+## Reading the scores
+
+- `probability_of_success` is a multiple of the average preclinical success rate across rare diseases, forecast by the
+  Explority AI model: 1.0 is average, 1.0 or more is outperforming.
+- `novelty` and `unmet_need` go from 0 to 10.
+- `class`: *first-in-class* is the first approach of its modality for the disease, *next-in-class* a later one.
+
+[How Explority AI is trained](https://explority.ai/journal/all/how-explority-ai-is-trained)
+
+## Limits and messages
+
+- 60 calls a minute, and 30 new memos an hour. Stored memos always open.
+- `Invalid API key`: the key was mistyped, or replaced on the MCP page. Copy the current one.
+- `MCP access requires an active Explority Pro subscription`: renew at
+  [app.explority.ai/subscription](https://app.explority.ai/subscription).
+- "New searches through MCP are paused until next month": searches in the webapp still run.
+
+If a key may have leaked, press **Rotate** on the MCP page: the old key stops at once.
