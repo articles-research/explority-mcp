@@ -1,61 +1,67 @@
 # Explority MCP
 
-Connect your AI agent to [Explority AI](https://explority.ai): novel, early-stage therapeutic candidates (in research and
-preclinical development) for rare diseases, each with a predicted probability of success in clinical trials and the
-papers behind it.
+<img width="1328" height="800" alt="Explority MCP" src="https://github.com/user-attachments/assets/be421da8-5d84-43ec-b15f-8250c898333c" />
 
-Your agent works in your own Explority account: its searches and memos appear in the webapp, and it spends the same
-credits.
+---
 
-- "Find gene therapies for rare neurological diseases with the highest success potential"
-- "What is new for Duchenne muscular dystrophy since October?"
-- "Open the memo of the best candidate and list the companies working on it"
+Explority AI MCP sources novel, early-stage therapeutic candidates (in research and preclinical development) across **5,846 rare diseases**, using published research to predict each candidate's probability of success in clinical trials. Connect it to Claude Code, Claude Desktop, Codex, Cursor, Antigravity or any other MCP client and ask, for example:
+
+- "Find novel gene therapies in oncology with the highest potential for success in clinical trials"
+- "Search for investigational first-in-class drugs for hypophosphatasia and Pompe disease"
+- "Show emerging early-stage therapies targeting VEGFR3"
+- "Find repurposing opportunities for anti-CD38 antibodies across rare immunological diseases with the highest potential for success"
+
+## Contents
+
+- [Get an API key](#get-an-api-key)
+- [Connect](#connect)
+- [Tools](#tools)
+- [Credits and limits](#credits-and-limits)
+- [Data coverage](#data-coverage)
+
+## Get an API key
+
+MCP is included in the Explority AI **Pro** plan. Open the [MCP page](https://app.explority.ai/settings/mcp) (webapp → account menu → **MCP**). That page has:
+
+- your API key (`explority_...`)
+- a ready-made prompt to give your AI agent, so that it installs the server itself
+
+Keep the key out of shared files and version control. If it may have leaked, press **Rotate** on the MCP page: the old key stops working at once.
 
 ## Connect
 
-You need an Explority Pro account. Copy your API key in the webapp: account menu → **MCP**
-([app.explority.ai/settings/mcp](https://app.explority.ai/settings/mcp)). That page also has a ready prompt that lets
-your agent do the rest.
+Server: `https://app.explority.ai/mcp` (Streamable HTTP). Authentication: `Authorization: Bearer <API key>`.
 
-| | |
-|---|---|
-| Address | `https://app.explority.ai/mcp` |
-| Transport | Streamable HTTP |
-| Header | `Authorization: Bearer <your API key>` |
-
-Keep the key out of shared files and version control. Where a client can read it from an environment variable, the steps
-below use `EXPLORITY_API_KEY`.
+In the examples below, replace `explority_YOUR_KEY` with your API key.
 
 ### Claude Code
 
 ```bash
 claude mcp add --transport http explority https://app.explority.ai/mcp \
-  --header "Authorization: Bearer <your API key>"
+  --header "Authorization: Bearer explority_YOUR_KEY"
 ```
 
-`claude mcp list` then shows `explority` as connected. For a project that others share, keep the key in the environment
-and put this in `.mcp.json`:
+### Claude Desktop
+
+Add to `claude_desktop_config.json` (Settings → Developer → Edit Config). It needs Node.js 20.18.1 or newer for `npx`. Quit and reopen Claude Desktop afterwards.
 
 ```json
 {
   "mcpServers": {
     "explority": {
-      "type": "http",
-      "url": "https://app.explority.ai/mcp",
-      "headers": { "Authorization": "Bearer ${EXPLORITY_API_KEY}" }
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://app.explority.ai/mcp", "--header", "Authorization:${EXPLORITY_AUTH}", "--no-oauth"],
+      "env": { "EXPLORITY_AUTH": "Bearer explority_YOUR_KEY" }
     }
   }
 }
 ```
 
+Without Node.js, and for Claude on the web and on mobile, add a custom connector instead: open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) → **Add custom connector**, enter `https://app.explority.ai/mcp`, choose **API key** as the sign-in method, enter the key alone and send it as **Authorization: Bearer**. On Team and Enterprise plans an owner adds the connector, and everyone who uses it shares that key and its credits.
+
 ### Codex
 
-```bash
-export EXPLORITY_API_KEY="<your API key>"
-codex mcp add explority --url https://app.explority.ai/mcp --bearer-token-env-var EXPLORITY_API_KEY
-```
-
-or in `~/.codex/config.toml`:
+Add to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.explority]
@@ -63,106 +69,96 @@ url = "https://app.explority.ai/mcp"
 bearer_token_env_var = "EXPLORITY_API_KEY"
 ```
 
-### Cursor
+Then set `EXPLORITY_API_KEY=explority_YOUR_KEY` in the environment Codex runs in.
 
-`~/.cursor/mcp.json`, or `.cursor/mcp.json` in a project:
+### Cursor (now Grok Build)
+
+Add to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
 
 ```json
 {
   "mcpServers": {
     "explority": {
       "url": "https://app.explority.ai/mcp",
-      "headers": { "Authorization": "Bearer ${env:EXPLORITY_API_KEY}" }
+      "headers": { "Authorization": "Bearer explority_YOUR_KEY" }
     }
   }
 }
 ```
 
+In a project file that you share, write `Bearer ${env:EXPLORITY_API_KEY}` instead of the key, and set that variable in your environment.
+
 ### Antigravity
 
-`~/.gemini/config/mcp_config.json`:
+Open MCP Servers → Manage MCP Servers → View raw config (`~/.gemini/config/mcp_config.json`) and add:
 
 ```json
 {
   "mcpServers": {
     "explority": {
       "serverUrl": "https://app.explority.ai/mcp",
-      "headers": { "Authorization": "Bearer <your API key>" }
+      "headers": { "Authorization": "Bearer explority_YOUR_KEY" }
     }
   }
 }
 ```
 
-### VS Code (GitHub Copilot)
+### Other clients
 
-`~/.copilot/mcp-config.json`:
+Any client that supports remote MCP servers over Streamable HTTP and can send a request header works. Use the server URL above and send the API key as a bearer token; there is no OAuth sign-in. For clients that only run local (stdio) servers, use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as in the Claude Desktop example.
 
-```json
-{
-  "mcpServers": {
-    "explority": {
-      "type": "http",
-      "url": "https://app.explority.ai/mcp",
-      "headers": { "Authorization": "Bearer ${EXPLORITY_API_KEY}" }
-    }
-  }
-}
-```
-
-### Gemini CLI
-
-```bash
-gemini mcp add --transport http --scope user \
-  --header "Authorization: Bearer <your API key>" explority https://app.explority.ai/mcp
-```
-
-### Claude on the web, desktop and mobile
-
-Add a custom connector with the address `https://app.explority.ai/mcp`, choose "API key" as the sign-in, and send it as
-"Authorization: Bearer".
-
-### Any other client
-
-Any MCP client that speaks Streamable HTTP and can send a header works. There is no OAuth. The server supports the
-protocol revisions 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
+After connecting, ask your agent to list the Explority tools to check the connection.
 
 ## Tools
 
 | Tool | What it does | Cost |
-|---|---|---|
-| `explore_diseases` | The landscape of candidates by disease area and modality; finds a disease by name | free |
-| `get_disease` | Profile of a disease: candidates by modality, prevalence, orphan designations and approvals | free |
-| `start_search` | Searches candidates for a request in plain English, or for one disease | per candidate found |
-| `get_search` | Status and results of a search, best candidates first; can wait for them | free |
-| `continue_search` | Reveals held candidates, then checks the next ones of the ranked list | per candidate found |
-| `list_searches` | Your recent searches | free |
-| `open_memo` | The research memo of a candidate: summary with citations, papers, companies, disease landscape | free |
-| `get_monitoring` | New candidates and new papers from your weekly monitoring | free |
-| `get_updates` | New papers, orphan designations, trial changes and approvals for any disease | free |
-| `get_account` | Plan, credits left, use through MCP this month | free |
+| --- | --- | --- |
+| `explore_diseases` | Rare disease landscape: filter by disease area, modality or name; totals and matching diseases | Free |
+| `get_disease` | One disease: synonyms, areas, prevalence, description, candidates per modality, orphan designations | Free |
+| `start_search` | Start a search from a plain-English request or a disease id | Credits per found candidate |
+| `get_search` | Status and candidates of a search (scores, class, stage, idea, papers, companies) | Free |
+| `continue_search` | Reveal held candidates (found, but over your spending limit) and check the next ones | Credits per found candidate |
+| `list_searches` | Your previous searches | Free |
+| `open_memo` | Research memo: cited summary, ranked papers, companies, disease overview, designations | Free |
+| `get_monitoring` | New candidates and new papers from your weekly monitoring | Free |
+| `get_updates` | New papers, orphan designations, clinical trial changes and approvals for any disease | Free |
+| `get_account` | Plan, credit balance, MCP usage and memo quota | Free |
 
-## Credits
+**Scores.** `probability_of_success` is a multiple of the average preclinical success rate across rare diseases: 1.0 is average, and 1.0 or higher means outperforming. `novelty` and `unmet_need` are scored from 0 to 10. A *first-in-class* candidate is the first therapeutic approach of its modality for the disease; a *next-in-class* candidate is the second or a later one.
 
-A candidate that a search finds costs 10 credits when it is outperforming (probability of success of 1.0 or more) and 1
-credit otherwise, as in the webapp. `max_credits` is the most one `start_search` or `continue_search` may spend, 50
-unless your agent sets it. What the limit held back stays held until you or your agent reveal it. Asking for the same
-search again costs nothing.
+**Modalities:** small molecules, antibodies, proteins, cell therapies, gene therapies, oligonucleotides, gene editing enzymes, vaccines.
 
-## Reading the scores
+**Disease counts by category** (a disease can be in several): genetic (3,956), developmental (2,249), neurological (1,943), transplant-related (917), oncological (718), ophthalmic (703), skin (696), metabolic (662), bone (600), endocrine (441), hematological (367), renal (296), otorhinolaryngological (291), rheumatologic (238), immunological (225), circulatory system (216), gynecological (215), respiratory (211), cardiac malformations (203), gastroenterological (174), infectious (173), maxillofacial (166), abdominal surgical (150), hepatic (136), urogenital (136), cardiac (129), infertility (102), pediatric rheumatologic (87), surgical thoracic (82), odontological (78), disorders due to toxic effects (49), teratologic (30), allergic (18).
 
-- `probability_of_success` is a multiple of the average preclinical success rate across rare diseases, forecast by the
-  Explority AI model: 1.0 is average, 1.0 or more is outperforming.
-- `novelty` and `unmet_need` go from 0 to 10.
-- `class`: *first-in-class* is the first approach of its modality for the disease, *next-in-class* a later one.
+## Credits and limits
 
-[How Explority AI is trained](https://explority.ai/journal/all/how-explority-ai-is-trained)
+MCP uses the same credits as the Explority AI webapp.
 
-## Limits and messages
+- Running a search, opening memos, and reading monitoring and updates are free.
+- Each found candidate costs **10 credits** if outperforming, **1 credit** otherwise. Found candidates are charged in ranked order: closest matches first, then by success potential.
+- `start_search` and `continue_search` take `max_credits` (default 50), so one call never spends more than that. What does not fit stays held until `continue_search`, or you in the webapp, reveal it. Asking for the same search again returns its results at no cost.
+- New memos: up to 30 per hour. A memo built in the last 28 days reopens instantly, without limit, until a data update or new papers make it out of date.
+- Requests: up to 60 per minute.
 
-- 60 calls a minute, and 30 new memos an hour. Stored memos always open.
-- `Invalid API key`: the key was mistyped, or replaced on the MCP page. Copy the current one.
-- `MCP access requires an active Explority Pro subscription`: renew at
-  [app.explority.ai/subscription](https://app.explority.ai/subscription).
-- "New searches through MCP are paused until next month": searches in the webapp still run.
+Searches started by an agent appear in the webapp with an **MCP** tag. Credits used through MCP are shown on the MCP page.
 
-If a key may have leaked, press **Rotate** on the MCP page: the old key stops at once.
+If your agent reports an error:
+
+- `Invalid API key`: the key was mistyped or replaced. Copy the current one from the MCP page.
+- `MCP access requires an active Explority Pro subscription`: renew it on the [Subscription page](https://app.explority.ai/subscription).
+- `New searches through MCP are paused until next month`: this month's limit for searches by agents is reached. Searches in the webapp still run.
+
+## Data coverage
+
+Data release of December 11, 2026:
+
+| Dataset | Value |
+| --- | ---: |
+| Rare diseases covered | 5,846 |
+| First-in-class candidates | ~14,700 |
+| Next-in-class candidates | ~65,300 |
+| Candidates with above-average success potential | top 8.4% |
+| Articles processed monthly | ~50,000 |
+| Update frequency | About monthly |
+
+Browse the drug discovery landscapes for rare diseases at [explority.ai/diseases](https://explority.ai/diseases/). To learn how the forecasts are made, [read the full article](https://explority.ai/journal/all/how-explority-ai-is-trained).
