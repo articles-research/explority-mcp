@@ -159,6 +159,6 @@ Data release of December 11, 2026:
 | Next-in-class candidates | ~65,300 |
 | Candidates with above-average success potential | top 8.4% |
 | Articles processed monthly | ~50,000 |
-| Update frequency | About monthly |
+| Update frequency | 2x/month |
 
 Browse the drug discovery landscapes for rare diseases at [explority.ai/diseases](https://explority.ai/diseases/). To learn how the forecasts are made, [read the full article](https://explority.ai/journal/all/how-explority-ai-is-trained).
